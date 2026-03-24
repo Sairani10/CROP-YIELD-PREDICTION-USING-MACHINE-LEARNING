@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgriMitra Farmer Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --primary:#2e7d32;
+      --primary-dark:#1b5e20;
+      --secondary:#8bc34a;
+      --accent:#f4b400;
+      --bg1:#e8f5e9;
+      --bg2:#fff8e1;
+      --card-bg:rgba(255,255,255,.95);
+      --text:#1f2937;
+      --muted:#6b7280;
+      --border:#d1d5db;
+      --danger:#e53935;
+      --chat-user:#dcf8c6;
+      --chat-bot:#ffffff;
+      --header-glass:rgba(255,255,255,.45);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Roboto',system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    }
+
+    .app-shell{
+      min-height:100vh;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+    }
+
+    /* Header */
+    .header{
+      backdrop-filter:blur(8px);
+      background:var(--header-glass);
+      border-bottom:1px solid rgba(0,0,0,.06);
+      padding:16px 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width:0;
+    }
+
+    .brand-logo{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      display:grid;
+      place-items:center;
+      box-shadow:0 8px 18px rgba(46,125,50,.25);
+      font-size:24px;
+      flex-shrink:0;
+    }
+
+    .brand-text{
+      min-width:0;
+    }
+
+    .brand-title{
+      font-size:20px;
+      font-weight:800;
+      letter-spacing:.3px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .brand-sub{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .header .actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      border-radius:12px;
+      padding:10px 14px;
+      background:#fff;
+      color:var(--text);
+      cursor:pointer;
+      box-shadow:0 2px 6px rgba(0,0,0,.08);
+      font-weight:600;
+      transition:.2s ease;
+    }
+
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{
+      background:var(--primary);
+      color:#fff;
+    }
+    .btn.primary:hover{background:var(--primary-dark)}
+    .btn.danger{
+      background:var(--danger);
+      color:#fff;
+    }
+
+    .memory-pill{
+      background:rgba(255,255,255,.75);
+      border:1px solid rgba(255,255,255,.55);
+      padding:7px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+      color:var(--primary-dark);
+    }
+
+    /* Main */
+    .main{
+      display:grid;
+      place-items:center;
+      padding:28px 20px;
+    }
+
+    .hero{
+      width:min(1180px,96vw);
+      background:var(--card-bg);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:24px;
+      padding:30px;
+      box-shadow:0 14px 40px rgba(0,0,0,.08);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at top right, rgba(139,195,74,.18), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(46,125,50,.10), transparent 28%);
+      pointer-events:none;
+    }
+
+    .hero-content{
+      position:relative;
+      z-index:1;
+    }
+
+    .hero-top{
+      display:grid;
+      grid-template-columns:1.3fr .9fr;
+      align-items:center;
+      gap:28px;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      background:#eef8ea;
+      color:var(--primary-dark);
+      border:1px solid #dcedc8;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:14px;
+    }
+
+    .hero h1{
+      margin:0 0 10px;
+      font-size:clamp(28px,4vw,46px);
+      line-height:1.12;
+      letter-spacing:.3px;
+    }
+
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.7;
+      max-width:720px;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      margin-top:22px;
+      flex-wrap:wrap;
+    }
+
+    .hero-stat-row{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:24px;
+    }
+
+    .stat{
+      background:#fff;
+      border:1px solid #edf1ee;
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 4px 10px rgba(0,0,0,.04);
+    }
+
+    .stat .num{
+      font-size:22px;
+      font-weight:800;
+      color:var(--primary-dark);
+      margin-bottom:4px;
+    }
+
+    .stat .label{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .illustration{
+      background:linear-gradient(135deg,#f1f8e9,#fffde7);
+      border:1px solid #e6ebdf;
+      border-radius:24px;
+      padding:24px;
+      display:grid;
+      place-items:center;
+      min-height:320px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+    }
+
+    .illustration-inner{
+      width:100%;
+      max-width:320px;
+      text-align:center;
+    }
+
+    .illustration-icon{
+      font-size:86px;
+      line-height:1;
+      margin-bottom:12px;
+    }
+
+    .illustration h3{
+      margin:0 0 8px;
+      color:var(--primary-dark);
+    }
+
+    .illustration p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .features{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+      margin-top:28px;
+      position:relative;
+      z-index:1;
+    }
+
+    .feature{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      font-size:14px;
+      box-shadow:0 8px 18px rgba(0,0,0,.04);
+      transition:.2s ease;
+    }
+
+    .feature:hover{
+      transform:translateY(-4px);
+      box-shadow:0 14px 24px rgba(0,0,0,.08);
+    }
+
+    .feature-icon{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      font-size:22px;
+      margin-bottom:12px;
+      background:#eef8ea;
+    }
+
+    .feature b{
+      display:block;
+      margin-bottom:7px;
+      font-size:15px;
+      color:var(--primary-dark);
+    }
+
+    .feature span{
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    /* Footer */
+    .footer{
+      padding:16px 24px;
+      color:#35543a;
+      font-size:13px;
+      text-align:center;
+    }
+
+    /* Floating chat button */
+    .chat-fab{
+      position:fixed;
+      right:22px;
+      bottom:22px;
+      width:66px;
+      height:66px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      color:#fff;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      box-shadow:0 16px 30px rgba(27,94,32,.28);
+      border:none;
+      z-index:9998;
+      transition:.2s ease;
+    }
+
+    .chat-fab:hover{transform:translateY(-2px) scale(1.02)}
+
+    .chat-fab .badge{
+      position:absolute;
+      top:-5px;
+      right:-5px;
+      background:var(--danger);
+      color:#fff;
+      font-size:11px;
+      font-weight:700;
+      padding:4px 7px;
+      border-radius:999px;
+      box-shadow:0 4px 10px rgba(0,0,0,.15);
+    }
+
+    /* Chat window */
+    .chat-window{
+      position:fixed;
+      right:22px;
+      bottom:100px;
+      width:min(390px,92vw);
+      height:540px;
+      background:#f5f7f3;
+      border-radius:22px;
+      box-shadow:0 18px 40px rgba(0,0,0,.24);
+      display:none;
+      grid-template-rows:auto 1fr auto;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,.07);
+      z-index:9999;
+    }
+
+    .chat-window.open{display:grid}
+
+    .chat-header{
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+      color:#fff;
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .chat-avatar{
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      background:rgba(255,255,255,.18);
+      display:grid;
+      place-items:center;
+      font-size:20px;
+      flex-shrink:0;
+    }
+
+    .chat-header .title{
+      font-weight:700;
+      font-size:15px;
+    }
+
+    .chat-header .sub{
+      font-size:12px;
+      opacity:.88;
+      margin-top:2px;
+    }
+
+    .chat-header .spacer{flex:1}
+
+    .chat-header .x{
+      background:transparent;
+      color:#fff;
+      border:none;
+      font-size:18px;
+      cursor:pointer;
+      padding:6px 8px;
+      border-radius:8px;
+    }
+
+    .chat-header .x:hover{
+      background:rgba(255,255,255,.14);
+    }
+
+    /* Messages */
+    .messages{
+      overflow-y:auto;
+      padding:14px 12px 10px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139,195,74,.08), transparent 20%),
+        radial-gradient(circle at 80% 80%, rgba(46,125,50,.07), transparent 18%),
+        #edf6ee;
+    }
+
+    .row{
+      display:flex;
+      margin:7px 0;
+    }
+
+    .msg{
+      max-width:80%;
+      padding:10px 12px;
+      border-radius:14px;
+      position:relative;
+      font-size:14px;
+      white-space:pre-wrap;
+      word-break:break-word;
+      box-shadow:0 1px 2px rgba(0,0,0,.06);
+      line-height:1.5;
+    }
+
+    .msg .time{
+      display:inline-block;
+      margin-left:8px;
+      font-size:11px;
+      color:#667781;
+      vertical-align:bottom;
+    }
+
+    .bot{justify-content:flex-start}
+    .user{justify-content:flex-end}
+    .msg.bot{
+      background:var(--chat-bot);
+      border-top-left-radius:4px;
+    }
+    .msg.user{
+      background:var(--chat-user);
+      border-top-right-radius:4px;
+    }
+
+    /* Typing dots */
+    .typing{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+
+    .dot{
+      width:6px;
+      height:6px;
+      background:#90a4ae;
+      border-radius:50%;
+      animation:bounce 1.3s infinite;
+    }
+
+    .dot:nth-child(2){animation-delay:.15s}
+    .dot:nth-child(3){animation-delay:.3s}
+
+    @keyframes bounce{
+      0%,80%,100%{transform:translateY(0);opacity:.6}
+      40%{transform:translateY(-4px);opacity:1}
+    }
+
+    /* Input */
+    .input{
+      background:#fff;
+      border-top:1px solid var(--border);
+      padding:10px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+    }
+
+    .input textarea{
+      resize:none;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:11px 13px;
+      font-size:14px;
+      max-height:140px;
+      outline:none;
+      font-family:inherit;
+      background:#fafdf9;
+    }
+
+    .input textarea:focus{
+      border-color:#a5d6a7;
+      box-shadow:0 0 0 3px rgba(139,195,74,.15);
+    }
+
+    .input button{
+      border:none;
+      background:var(--primary);
+      color:#fff;
+      border-radius:14px;
+      padding:0 18px;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .input button:hover{
+      background:var(--primary-dark);
+    }
+
+    .input button:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero-top{
+        grid-template-columns:1fr;
+      }
+      .features{
+        grid-template-columns:repeat(2,1fr);
+      }
+    }
+
+    @media (max-width:640px){
+      .header{
+        padding:14px 16px;
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .header .actions{
+        width:100%;
+        justify-content:flex-start;
+      }
+      .hero{
+        padding:20px;
+      }
+      .hero-stat-row{
+        grid-template-columns:1fr;
+      }
+      .features{
+        grid-template-columns:1fr;
+      }
+      .chat-window{
+        right:10px;
+        left:10px;
+        width:auto;
+        bottom:88px;
+        height:72vh;
+      }
+      .chat-fab{
+        right:16px;
+        bottom:16px;
+      }
+      .brand-title{
+        white-space:normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">🌾</div>
+        <div class="brand-text">
+          <div class="brand-title">AgriMitra Farmer Assistant</div>
+          <div class="brand-sub">Helping farmers with crops, weather, pests, irrigation, and market guidance</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="memory-pill" id="identityPill" title="Current user identity">🙂 Guest</span>
+        <button class="btn" id="clearBtn" type="button">Clear Chat</button>
+        <button class="btn primary" id="openFromHeader" type="button">Ask Assistant</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="hero">
+        <div class="hero-content">
+          <div class="hero-top">
+            <div>
+              <div class="tag">🌱 Smart support for farmers</div>
+              <h1>Your Digital Farming Assistant</h1>
+              <p>
+                Get quick help on crop care, fertilizers, pest control, irrigation, weather-based advice,
+                and farming best practices. Your assistant keeps chat history per user for a smoother experience.
+              </p>
+
+              <div class="hero-actions">
+                <button class="btn primary" id="heroChatBtn" type="button">Start Chat</button>
+                <button class="btn" type="button" onclick="document.getElementById('featuresSection').scrollIntoView({behavior:'smooth'})">
+                  Explore Features
+                </button>
+              </div>
+
+              <div class="hero-stat-row">
+                <div class="stat">
+                  <div class="num">24/7</div>
+                  <div class="label">Instant farming assistance</div>
+                </div>
+                <div class="stat">
+                  <div class="num">Crop</div>
+                  <div class="label">Guidance & recommendations</div>
+                </div>
+                <div class="stat">
+                  <div class="num">Chat</div>
+                  <div class="label">Per-user saved history</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="illustration">
+              <div class="illustration-inner">
+                <div class="illustration-icon">🚜</div>
+                <h3>AgriMitra helps farmers faster</h3>
+                <p>
+                  Ask questions like “How to control pests in cotton?”, “Best fertilizer for paddy?”,
+                  or “How often should I irrigate tomato crops?”.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="features" id="featuresSection">
+            <div class="feature">
+              <div class="feature-icon">🌦️</div>
+              <b>Weather Guidance</b>
+              <span>Get suggestions based on rainfall, irrigation timing, and seasonal crop care.</span>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">🪴</div>
+              <b>Crop Advice</b>
+              <span>Learn about sowing, fertilizer use, growth stages, and better yield practices.</span>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">🐛</div>
+              <b>Pest & Disease Help</b>
+              <span>Ask about crop diseases, symptoms, preventive steps, and treatment guidance.</span>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">💬</div>
+              <b>Simple Chat Experience</b>
+              <span>WhatsApp-style chat with typing indicator and saved conversation per farmer.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      © <span id="year"></span> AgriMitra Farmer Assistant
+    </footer>
+  </div>
+
+  <!-- Floating chat button -->
+  <button class="chat-fab" id="chatFab" type="button" aria-label="Open chat">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20 2H4a2 2 0 0 0-2 2v15.586A1 1 0 0 0 3.707 20L7 16h13a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
+    </svg>
+    <span class="badge" id="newBadge">New</span>
+  </button>
+
+  <!-- Chat window -->
+  <aside class="chat-window" id="chatWin" role="dialog" aria-label="Chat window">
+    <div class="chat-header">
+      <div class="chat-avatar">🌾</div>
+      <div>
+        <div class="title">AgriMitra Bot</div>
+        <div class="sub" id="presence">online</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="x" id="closeChat" type="button" aria-label="Close chat">✕</button>
+    </div>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <div class="input">
+      <textarea id="input" rows="1" placeholder="Ask about crops, pests, irrigation, fertilizer, weather..."></textarea>
+      <button id="sendBtn" type="button" disabled>Send</button>
+    </div>
+  </aside>
+
+  <script>
+    /* ---------------- Config ---------------- */
+    const ASK_ENDPOINT = "http://127.0.0.1:8089//ask";
+    const RESET_ENDPOINT = "http://127.0.0.1:8089//reset";
+
+    /* ---------------- Utilities ---------------- */
+    const $ = (s) => document.querySelector(s);
+
+    const nowTime = () => {
+      const d = new Date();
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    };
+
+    const uuidv4 = () =>
+      ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+      );
+
+    /* Identity for per-user chat history */
+    let userId = localStorage.getItem("qf_userId");
+    if (!userId) {
+      userId = uuidv4();
+      localStorage.setItem("qf_userId", userId);
+    }
+
+    /* ---------------- Elements ---------------- */
+    const yearEl = $('#year');
+    const chatFab = $('#chatFab');
+    const newBadge = $('#newBadge');
+    const chatWin = $('#chatWin');
+    const presence = $('#presence');
+    const closeChat = $('#closeChat');
+    const messagesEl = $('#messages');
+    const inputEl = $('#input');
+    const sendBtn = $('#sendBtn');
+    const openFromHeader = $('#openFromHeader');
+    const heroChatBtn = $('#heroChatBtn');
+    const clearBtn = $('#clearBtn');
+    const identityPill = $('#identityPill');
+
+    yearEl.textContent = new Date().getFullYear();
+    identityPill.textContent = `🆔 ${userId.slice(0, 8)}…`;
+
+    /* ---------------- State ---------------- */
+    let greeted = false;
+    let typingRow = null;
+
+    /* ---------------- Chat open/close ---------------- */
+    function openChat() {
+      chatWin.classList.add('open');
+      newBadge.style.display = 'none';
+      inputEl.focus();
+
+      if (!greeted) {
+        greeted = true;
+        pushBot(
+          "Hello Farmer! 🌾\n\nI’m your AgriMitra Assistant.\nYou can ask me about:\n• crop care\n• pest control\n• fertilizers\n• irrigation\n• farming best practices"
+        );
+      }
+    }
+
+    function closeChatWin() {
+      chatWin.classList.remove('open');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      chatFab.addEventListener('click', openChat);
+      openFromHeader.addEventListener('click', openChat);
+      heroChatBtn.addEventListener('click', openChat);
+      closeChat.addEventListener('click', closeChatWin);
+      clearBtn.addEventListener('click', clearChat);
+    });
+
+    /* ---------------- Messaging helpers ---------------- */
+    function scrollToBottom() {
+      messagesEl.scrollTo({
+        top: messagesEl.scrollHeight + 1000,
+        behavior: 'smooth'
+      });
+    }
+
+    function bubble(role, content, isTyping = false) {
+      const row = document.createElement('div');
+      row.className = `row ${role}`;
+
+      const msg = document.createElement('div');
+      msg.className = `msg ${role}`;
+
+      if (isTyping) {
+        msg.innerHTML = `
+          <span class="typing" aria-label="Bot is typing">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </span>
+          <span class="time">${nowTime()}</span>
+        `;
+      } else {
+        msg.textContent = content;
+        const t = document.createElement('span');
+        t.className = 'time';
+        t.textContent = ' ' + nowTime();
+        msg.appendChild(t);
+      }
+
+      row.appendChild(msg);
+      messagesEl.appendChild(row);
+      scrollToBottom();
+      return row;
+    }
+
+    function pushUser(text) {
+      bubble('user', text);
+    }
+
+    function pushBot(text) {
+      bubble('bot', text);
+    }
+
+    function showTyping() {
+      presence.textContent = 'typing…';
+      typingRow = bubble('bot', '', true);
+    }
+
+    function hideTyping() {
+      presence.textContent = 'online';
+      if (typingRow) {
+        typingRow.remove();
+        typingRow = null;
+      }
+    }
+
+    /* ---------------- Clear chat (server history) ---------------- */
+    async function clearChat() {
+      pushBot("Clearing your chat history…");
+      try {
+        await fetch(RESET_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+
+        messagesEl.innerHTML = '';
+        greeted = false;
+        openChat();
+        pushBot("Done. Your chat history has been cleared.");
+      } catch (e) {
+        pushBot("Sorry, I couldn’t clear history. Please check your server.");
+      }
+    }
+
+    /* ---------------- Send flow ---------------- */
+    async function sendMessage() {
+      const clean = inputEl.value.trim();
+      if (!clean) return;
+
+      inputEl.value = '';
+      inputEl.dispatchEvent(new Event('input'));
+
+      pushUser(clean);
+      showTyping();
+
+      try {
+        const res = await fetch(ASK_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: clean, userId })
+        });
+
+        const data = await res.json();
+        const text = res.ok
+          ? (data?.result || 'No response received.')
+          : `Oops, error: ${data?.error || 'Unknown error'}`;
+
+        hideTyping();
+
+        setTimeout(() => {
+          pushBot(text.replace(/<br\s*\/?>/gi, '\n'));
+        }, 120);
+      } catch (err) {
+        hideTyping();
+        pushBot(
+          `Network error: ${err?.message || 'Please try again.'}\n\nTip: If this page is opened using file://, serve it from your backend or enable CORS.`
+        );
+      }
+    }
+
+    /* ---------------- Input UX ---------------- */
+    inputEl.addEventListener('input', () => {
+      sendBtn.disabled = !inputEl.value.trim();
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+  </script>
+</body>
+</html>
